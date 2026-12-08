@@ -5,5 +5,3 @@ models/*.pkl
 data/processed/
 reports/
 .env
-*.pcap
-*.pcapng
