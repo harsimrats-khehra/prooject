@@ -5,9 +5,38 @@ import shutil
 import subprocess
 
 
-TSHARK_PATH = shutil.which("tshark") or (
-    r"C:\Program Files\Wireshark\tshark.exe"
-)
+def resolve_tshark_path():
+    """
+    Resolve the TShark executable across operating systems.
+    """
+
+    configured_path = os.environ.get("TSHARK_PATH")
+
+    if configured_path:
+        resolved = shutil.which(configured_path)
+
+        if resolved:
+            return resolved
+
+        if os.path.isfile(configured_path):
+            return configured_path
+
+        return None
+
+    detected = shutil.which("tshark")
+
+    if detected:
+        return detected
+
+    windows_path = r"C:\Program Files\Wireshark\tshark.exe"
+
+    if os.path.isfile(windows_path):
+        return windows_path
+
+    return None
+
+
+TSHARK_PATH = resolve_tshark_path()
 
 
 def extract_packets(capture_file, limit=None):
@@ -67,7 +96,27 @@ def extract_packets(capture_file, limit=None):
         "tls.handshake.ciphersuite",
         "tls.handshake.extensions_server_name",
         "tls.record.version",
+         # TCP connection state
+        "tcp.flags.syn",
+        "tcp.flags.ack",
+        "tcp.flags.fin",
+        "tcp.flags.reset",
+
+        # TCP retransmission and duplicate ACK analysis
+        "tcp.analysis.retransmission",
+        "tcp.analysis.duplicate_ack",
+
+        # TLS alert and record information
+        "tls.alert_message.level",
+        "tls.alert_message.desc",
+        "tls.record.content_type",
+
+        # QUIC connection metadata
+        "quic.connection.number",
+        "quic.version",
+        "quic.long.packet_type",
     ]
+    
 
     # Construct the TShark command
     command = [
