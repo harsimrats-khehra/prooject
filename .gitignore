@@ -7,3 +7,5 @@ reports/
 .env
 *.pcap
 *.pcapng
+.pytest_cache/
+.DS_Store
