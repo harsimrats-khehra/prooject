@@ -64,7 +64,7 @@ def extract_packets(capture_file, limit=None):
         }
 
     # Check whether TShark exists
-    if not os.path.isfile(TSHARK_PATH):
+    if not TSHARK_PATH or not os.path.isfile(TSHARK_PATH):
         return {
             "success": False,
             "message": "TShark executable not found.",
